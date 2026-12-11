@@ -1,0 +1,111 @@
+/* Ummah Welfare Trust theme: white and blue, navy text, red donate buttons, Poppins.
+   Colours taken from uwt.org (Dec 2026). Loaded after styles.css in uwt.html. */
+:root {
+  --uwt-blue: #1671aa; --uwt-blue-dark: #0f5d8d; --uwt-navy: #21315f; --uwt-deep: #071d33; --uwt-sky: #73bfd5; --uwt-gold: #f0b44c;
+  --uwt-red: #aa211e; --uwt-red-dark: #8c1a18; --uwt-bg: #f3f7fa; --uwt-line: #dce6ee;
+  --bg: var(--uwt-bg); --panel: #fff; --panel-2: #fff; --edge: var(--uwt-line); --text: #1b2433; --soft: #5b6b7d;
+  --red: var(--uwt-red); --red-dark: var(--uwt-red-dark); --green: var(--uwt-blue); --green-light: var(--uwt-blue);
+  --serif: "Poppins", system-ui, sans-serif; --sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+body { background: var(--bg); color: var(--text); font-size: 15.5px; }
+a { color: var(--uwt-blue); }
+
+/* header: blue contact strip, white logo bar, navy hero */
+.hero { padding: 0 0 64px; color: #fff; background: radial-gradient(80% 70% at 100% 0%, rgba(22, 113, 170, .55), transparent 60%), linear-gradient(170deg, var(--uwt-deep), #0d2c4c 60%, #123a63); }
+.hero::before { content: ""; position: static; display: block; height: 8px; background: var(--uwt-blue); }
+.hero-pattern { opacity: .06; }
+.topbar { margin: 0 0 30px; padding: 12px 16px; max-width: none; background: #fff; box-shadow: 0 2px 0 var(--uwt-blue); }
+.brand-logo { display: block; line-height: 0; }
+.brand-logo img { height: 30px; width: auto; }
+.topbar #top-donate { background: var(--uwt-red); color: #fff; border-radius: 8px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; box-shadow: none; }
+@media (max-width: 520px) { .brand-logo img { height: 24px; } .topbar #top-donate { margin-right: 0; font-size: .78rem; padding: 8px 12px; } }
+.eyebrow { color: #fff; border-color: rgba(240, 180, 76, .55); background: rgba(240, 180, 76, .12); }
+.eyebrow .moon { color: var(--uwt-gold); }
+.hero h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.lead, .trust { color: rgba(255, 255, 255, .85); }
+.trust li::before { background-color: var(--uwt-gold); }
+.btn.primary { background: var(--uwt-red); box-shadow: 0 10px 22px -12px rgba(170, 33, 30, .9); border-radius: 10px; font-weight: 700; }
+.btn.primary:hover { background: var(--uwt-red-dark); }
+
+/* cards */
+.card { background: #fff; border-color: var(--uwt-line); box-shadow: 0 1px 2px rgba(7, 29, 51, .05), 0 14px 34px -18px rgba(7, 29, 51, .25); }
+.card > h2:not(.step), .step, h3 { color: var(--uwt-navy); }
+.step span { background: var(--uwt-blue); }
+.section-label, .hint, .fineprint, .chips-label, .grid label, .email label, .item-detail label, .item-note, .footer { color: var(--soft); }
+textarea, input, select, textarea:focus { background-color: #fff; border-color: #cbd8e3; color: var(--text); }
+textarea:focus, input:focus, select:focus { border-color: var(--uwt-blue); box-shadow: 0 0 0 4px rgba(22, 113, 170, .16); }
+.btn.small { background: #fff; color: var(--uwt-navy); border-color: #cbd8e3; }
+.btn.link { color: var(--uwt-blue); }
+
+/* chat */
+.chat-head { background: var(--uwt-blue); border-bottom: 0; }
+.chat-head strong { color: #fff; }
+.chat-head span:not(.chat-avatar) { color: rgba(255, 255, 255, .8); }
+.chat-head .btn.link { color: #fff; }
+.chat-avatar { background: #fff; color: var(--uwt-blue); font-weight: 700; }
+.chat-log { background: #f6f9fc; }
+.msg.bot { background: #fff; color: var(--text); border: 1px solid var(--uwt-line); }
+.msg.me { background: var(--uwt-navy); color: #fff; }
+.msg.tip { background: #eaf5fa; border: 1px solid #bfe0ee; }
+.tip-label { color: var(--uwt-blue); }
+.msg b { color: var(--uwt-navy); }
+.msg.me b { color: #fff; }
+.chat-chips { background: #f6f9fc; padding-top: 4px; }
+.chat-chip { background: #fff; color: var(--uwt-blue); border: 1.5px solid var(--uwt-blue); font-weight: 600; }
+.chat-chip:hover, .chat-chip:focus-visible { background: #eaf3fa; border-color: var(--uwt-blue); }
+.chat-chip.primary { background: var(--uwt-blue); color: #fff; border-color: var(--uwt-blue); }
+.chat-form, .chat > .fineprint { background: #fff; }
+.chat-form { border-top-color: var(--uwt-line); }
+.chat-send { background: var(--uwt-blue); box-shadow: none; }
+.chat-send:hover { background: var(--uwt-blue-dark); }
+.typing i { background: var(--uwt-sky); }
+
+/* result in the chat */
+.msg.result-msg { background: #fff; border: 1px solid var(--uwt-line); border-top: 5px solid var(--uwt-blue); }
+.res-label { color: var(--soft); }
+.res-amount { color: var(--uwt-navy); font-weight: 800; }
+.res-sum { color: var(--soft); }
+.res-flags { background: #fff8e8; border-color: #f3d99b; color: #6b4e00; }
+.res-dest { display: grid; gap: 2px; margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #eef6fb; border: 1px solid #c9e2f0; }
+.res-dest span { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+.res-dest b { font-size: 1.08rem; color: var(--uwt-navy); }
+.res-dest small { color: var(--soft); font-size: .84rem; line-height: 1.4; }
+.linkish { color: var(--uwt-blue); }
+.donate-btn, .sticky-total .sticky-give, .sticky-total a { background: var(--uwt-red); color: #fff; border-radius: 10px; font-weight: 700; }
+.donate-btn:hover { background: var(--uwt-red-dark); }
+
+/* rest of page */
+.callout { background: #eef6fb; border-color: #c9e2f0; }
+.callout.warn { background: #fff8e8; border-color: #f3d99b; color: #6b4e00; }
+.item, .hawl { background: #f8fbfd; border-color: var(--uwt-line); }
+.segmented { background: #fff; border-color: #cbd8e3; }
+.segmented input:checked + span { background: var(--uwt-blue); }
+.settings summary, .breakdown summary { color: var(--uwt-navy); }
+.result .total { background: radial-gradient(80% 120% at 100% 0%, rgba(22, 113, 170, .5), transparent 60%), var(--uwt-deep); border: 0; }
+.donate { background: #fff; border-color: var(--uwt-line); color: var(--text); }
+.donate h3 { color: var(--uwt-navy); }
+.thanks { background: var(--uwt-deep); }
+.facts div { background: #f8fbfd; border-color: var(--uwt-line); }
+.facts strong { color: var(--uwt-blue); }
+.disclaimer { background: #fff8e8; border-color: #f3d99b; color: #6b4e00; }
+.check { color: var(--text) !important; }
+.sticky-total { background: #fff; border-color: var(--uwt-line); box-shadow: 0 -8px 24px -12px rgba(7, 29, 51, .3); }
+.sticky-total strong { color: var(--uwt-navy); }
+.sticky-total .sticky-details { color: var(--uwt-navy); border-color: #cbd8e3; background: #fff; }
+.toast { background: var(--uwt-navy); color: #fff; }
+.giving-scene { background: var(--uwt-deep); }
+.msg-source { color: var(--uwt-gold); }
+.fundraise-cta { display: none; }
+
+/* fixes after the first mobile check */
+.chat-head .btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .55); }
+.chat-head .btn:hover { background: rgba(255, 255, 255, .12); }
+.chat-avatar { font-size: 0; background: #fff url("globe.png") center / 78% no-repeat; }
+.chat-send.btn.primary { background: var(--uwt-blue); box-shadow: none; }
+.chat-send.btn.primary:hover { background: var(--uwt-blue-dark); }
+.hero h1 { font-size: clamp(1.9rem, 8.4vw, 3rem); }
+/* the falling coin and hasanat meter run down the right margin; on phones they cover the chat */
+@media (max-width: 760px) { .page-coin, .hasanat { display: none !important; } }
+.chat-head .btn { white-space: nowrap; padding: 6px 12px; text-decoration: none; }
+@media (max-width: 520px) { .msg { font-size: .95rem; } .res-amount { font-size: 2.2rem; } .chat-head strong { white-space: nowrap; } }

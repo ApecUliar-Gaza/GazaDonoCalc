@@ -101,14 +101,24 @@ function renderChatResult(result) {
   else head = `<p class="res-label">I need today's gold and silver prices</p><p>Add them in <a href="#settings">the settings</a> and your total will appear.</p>`;
   const sums = `<p class="res-sum">${m(result.zakatableAssets)} counted, less ${m(result.deductions)} of debts, is ${m(result.netZakatable)}. Zakah is 2.5% of that${result.alreadyPaid ? `, less the ${m(result.alreadyPaid)} you have already given` : ''}.</p>`;
   const flags = result.flags.length ? `<p class="res-flags"><b>Worth checking:</b> ${[...new Set(result.flags.map((f) => f.question))].map(esc).join(' ')}</p>` : '';
+  const dest = chosenDestination();
+  const giveHref = dest?.url || $('#donate-link').href;
+  const destLine = dest && result.status === 'due'
+    ? `<p class="res-dest"><span>Your zakah goes to</span><b>${esc(dest.short || dest.label)}</b>${dest.note ? `<small>${esc(dest.note)}</small>` : ''}</p>` : '';
   const give = canGive
     ? (amount > 0
-      ? `${impactLine(amount)}<a class="btn donate-btn big give-amount" href="${esc($('#donate-link').href)}" target="_blank" rel="noopener" data-amount="${amount.toFixed(2)}">Give my ${m(amount)} now</a>
+      ? `${destLine}${impactLine(amount)}<a class="btn donate-btn big give-amount" href="${esc(giveHref)}" target="_blank" rel="noopener" data-amount="${amount.toFixed(2)}">Give my ${m(amount)}${dest?.button ? ` ${esc(dest.button)}` : ' now'}</a>
          <p class="fineprint">We copy the amount for you, so you can paste it on the donation page. ${zakahNote()}</p>`
       : `<p>You can still give sadaqah to orphans in Gaza. Even a little is loved by Allah.</p><a class="btn donate-btn" href="${esc($('#donate-link').href)}" target="_blank" rel="noopener">Give sadaqah</a>`)
     : '';
   chatResult.innerHTML = `${scholarLine}${head}${result.status === 'due' ? sums : ''}${flags}${give}
     <p class="res-links"><a href="#email-form">Email me this breakdown</a> · <a href="#result">How each item was treated</a> · <button type="button" class="linkish" data-restart>Start again</button></p>`;
+}
+
+// The destination the donor picked in the chat (config.destinations), if any.
+function chosenDestination() {
+  const id = state.settings.destination;
+  return id ? (cfg.destinations || []).find((d) => d.id === id) || null : null;
 }
 
 // What their zakah could do, from the fundraiser's own giving levels.
@@ -127,6 +137,7 @@ function impactLine(amount) {
 
 function zakahNote() {
   if (fundraiser.custom) return 'If giving zakah, check the charity accepts it.';
+  if (cfg.zakahNote) return esc(cfg.zakahNote);
   return cfg.zakahConfirmed ? 'Choose "Zakat" on the donation form.' : `If you are giving it as zakah, please check with ${esc(cfg.charityName || 'the charity')} first, or give it as sadaqah.`;
 }
 
@@ -293,6 +304,7 @@ function render(rebuildLists = true) {
   const sticky = $('#sticky-donate');
   if (sticky) {
     sticky.dataset.amount = result.zakahDue > 0 ? result.zakahDue.toFixed(2) : '';
+    if (chosenDestination()?.url) sticky.href = chosenDestination().url;
     sticky.textContent = result.zakahDue > 0 ? `Give ${m(result.zakahDue).replace('.00', '')}` : 'Give now';
   }
   renderChatResult(result);
@@ -336,6 +348,16 @@ function setupDonate() {
     link.href = fundraiser.url;
     link.textContent = fundraiser.name ? `Give with ${fundraiser.name}` : 'Go to the fundraiser';
     marketing.remove();
+    return;
+  }
+  if (cfg.donateText) {
+    // A charity's own copy: its donate page and wording, set in its config.
+    $('#donate-title').textContent = cfg.donateTitle || `Give to ${cfg.charityName}`;
+    $('#donate-text').innerHTML = cfg.donateText;
+    link.href = cfg.fundraiserUrl;
+    link.textContent = cfg.donateLabel || 'Donate';
+    document.querySelectorAll('.organiser').forEach((el) => { el.textContent = cfg.charityName; });
+    document.querySelectorAll('.campaign-label').forEach((el) => { el.textContent = cfg.campaignLabel || 'appeals'; });
     return;
   }
   const charity = `${esc(cfg.charityName || 'Muslims in Need')} (registered charity ${esc(cfg.charityNumber || '1158317')})`;
