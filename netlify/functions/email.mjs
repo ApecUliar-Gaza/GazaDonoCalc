@@ -12,6 +12,9 @@ import { json, rateLimit, clientIp, escapeHtml } from '../lib/shared.mjs';
 import { fundraiserFrom } from '../../public/js/fundraiser.js';
 
 const BREVO = 'https://api.brevo.com/v3';
+// Used when FUNDRAISER_URL / ORGANISER_NAME aren't set, so the email always has a give button.
+const DEFAULT_FUNDRAISER_URL = 'https://www.launchgood.com/v4/campaign/wahaj_c7__sabeel_fundraising_for_gaza_orphans';
+const DEFAULT_ORGANISER = 'Wahaj';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ALLOWED_SETTINGS = {
   currency: ['GBP', 'USD', 'EUR', 'CAD', 'AUD'],
@@ -25,7 +28,10 @@ const ALLOWED_SETTINGS = {
 
 export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
-  if (!process.env.BREVO_API_KEY || !process.env.SENDER_EMAIL) return json({ error: 'Email is not set up yet.' }, 503);
+  // Local preview (scripts/dev-server.mjs sets EMAIL_DEV_PREVIEW): with no Brevo key, the email
+  // is built as normal and shown at /__email-preview instead of being sent.
+  const preview = !process.env.BREVO_API_KEY && process.env.EMAIL_DEV_PREVIEW === '1';
+  if (!preview && (!process.env.BREVO_API_KEY || !process.env.SENDER_EMAIL)) return json({ error: 'Email is not set up yet.' }, 503);
 
   let body;
   try {
@@ -51,6 +57,11 @@ export default async (req) => {
   // A personal link from another fundraiser: their donate page (validated), and never our list.
   const custom = fundraiserFrom(body.fundraiser ?? {}, {});
   const fundraiser = custom.custom ? custom : null;
+
+  if (preview) {
+    globalThis.__lastEmailPreview = renderEmail({ firstName, result, fundraiser }).html;
+    return json({ ok: true, subscribed: false, preview: '/__email-preview' });
+  }
 
   try {
     await sendEmail({ email, firstName, result, fundraiser });
@@ -173,9 +184,9 @@ async function turnstileOk(token, ip) {
 export function renderEmail({ firstName, result, fundraiser = null }) {
   const cur = result.settings.currency;
   const m = (v) => formatMoney(v, cur);
-  const fundraiserUrl = fundraiser?.url || process.env.FUNDRAISER_URL || '';
+  const fundraiserUrl = fundraiser?.url || process.env.FUNDRAISER_URL || DEFAULT_FUNDRAISER_URL;
   const siteUrl = process.env.SITE_URL || process.env.URL || '';
-  const organiser = fundraiser ? fundraiser.name || '' : process.env.ORGANISER_NAME || '';
+  const organiser = fundraiser ? fundraiser.name || '' : process.env.ORGANISER_NAME || DEFAULT_ORGANISER;
   const greeting = firstName ? `Assalamu alaykum ${escapeHtml(firstName)},` : 'Assalamu alaykum,';
 
   const assetRows = result.assets
@@ -194,17 +205,18 @@ export function renderEmail({ firstName, result, fundraiser = null }) {
 
   const zakahConfirmed = process.env.FUNDRAISER_ZAKAH_CONFIRMED === 'true';
   const ctaTitle = fundraiser ? (fundraiser.cause ? `Support ${escapeHtml(fundraiser.cause)}` : 'Support this fundraiser') : 'Support orphans in Gaza';
-  const ctaButton = fundraiser ? (organiser ? `Give with ${escapeHtml(organiser)}` : 'Go to the fundraiser') : `Give to Gaza orphans${organiser ? ` with ${escapeHtml(organiser)}` : ''}`;
+  const giveAmount = result.status === 'due' && result.zakahDue > 0 ? `Give my ${m(result.zakahDue)} now` : '';
+  const ctaButton = giveAmount || (fundraiser ? (organiser ? `Give with ${escapeHtml(organiser)}` : 'Go to the fundraiser') : `Give to Gaza orphans${organiser ? ` with ${escapeHtml(organiser)}` : ''}`);
   const donateText = fundraiser
     ? `This calculator was shared by ${escapeHtml(organiser || 'a fundraiser')}${fundraiser.cause ? `, who is raising money for ${escapeHtml(fundraiser.cause)}` : ''}. <strong>If you are giving zakah</strong>, check on the donation page that the charity accepts zakah and keeps it separate, or give as sadaqah.`
     : zakahConfirmed
     ? 'This fundraiser sends every gift to Muslims in Need (charity no. 1158317) to support orphans in Gaza, and it accepts zakah. Please make sure your gift is marked as <strong>Zakat</strong> so it is kept separate.'
     : 'This fundraiser sends every gift to Muslims in Need (charity no. 1158317) to support orphans in Gaza. Orphans who are poor are among the people zakah can be given to, but the page does not yet say whether gifts are kept separate as zakah. <strong>If you are giving zakah</strong>, please confirm with Muslims in Need first, or give it here as sadaqah.';
   const cta = fundraiserUrl
-    ? `<div style="background:#0f5132;color:#fff;padding:18px;border-radius:10px;margin:20px 0">
+    ? `<div style="background:#0e1512;color:#f3efe6;padding:20px;border-radius:12px;margin:20px 0">
         <p style="margin:0 0 8px;font-size:18px"><strong>${ctaTitle}</strong></p>
         <p style="margin:0 0 12px">${donateText}</p>
-        <a href="${escapeHtml(fundraiserUrl)}" style="display:inline-block;background:#fff;color:#0f5132;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold">${ctaButton}</a>
+        <a href="${escapeHtml(fundraiserUrl)}" style="display:inline-block;background:#e9c77b;color:#1a1406;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:16px">${ctaButton}</a>
       </div>`
     : '';
 

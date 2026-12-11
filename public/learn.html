@@ -20,7 +20,6 @@
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
         <span class="brand-text"><strong>Zakah Assistant</strong><span>Free zakah calculator</span></span>
       </a>
-      <a class="btn primary" href="index.html">Begin</a>
     </div>
   </header>
 
@@ -67,22 +66,68 @@
 
       <section class="learn-section" id="rules">
         <h2>How each kind of wealth is treated</h2>
-        <p>Mostly following the National Zakat Foundation (UK). Where we make a choice, we say so, and you can change it in the settings.</p>
-        <dl class="rules">
-          <div><dt>Cash, bank, savings, cash ISA</dt><dd>Counted in full.</dd></div>
-          <div><dt>Gold and silver coins or bars</dt><dd>Counted in full, on the pure metal content. <em>All schools agree.</em></dd></div>
-          <div><dt>Gold and silver jewellery you wear</dt><dd>Counted by default (the Hanafi school, and the cautious view). You can exempt it in the settings (Maliki, Shafi'i, Hanbali).</dd></div>
-          <div><dt>Shares held long term</dt><dd>25% of market value (the NZF method), or your own figure. Shares where we don't know your intent are counted in full until you tell us.</dd></div>
-          <div><dt>Shares for trading</dt><dd>Counted in full.</dd></div>
-          <div><dt>Pension pot (defined contribution)</dt><dd>25% of the pot (the NZF view: due even before you can access it), or your own figure. Some scholars say nothing is due until you can access it; you can choose that view.</dd></div>
-          <div><dt>Final salary or state pension</dt><dd>Not counted, because there's no pot you own.</dd></div>
-          <div><dt>Business stock and cash</dt><dd>Counted in full, with stock at the price you would sell it for. Equipment and premises are not counted.</dd></div>
-          <div><dt>Money owed to you</dt><dd>Counted in full if you expect to be repaid. If repayment is doubtful, pay zakah on it when you receive it.</dd></div>
-          <div><dt>Crypto</dt><dd>Counted in full at its value on your zakah date. <em>A minority view treats it differently.</em></dd></div>
-          <div><dt>Property</dt><dd>Only property bought to sell is counted. Your home and the value of a rental are not; saved rent is already in your bank balance.</dd></div>
-          <div><dt>Debts</dt><dd>Take off what is due within 12 months, and the next 12 months of payments on long-term debts (without interest). Never a whole mortgage. You can choose the Shafi'i view of no deduction.</dd></div>
-          <div><dt>Personal items</dt><dd>Your car, furniture, phone and clothes carry no zakah.</dd></div>
-        </dl>
+        <p>Mostly following the National Zakat Foundation (UK). Tap a kind of wealth to see how it's counted. Where we make a choice, we say so, and you can change it in the settings.</p>
+        <div class="rules">
+          <details class="rule"><summary><span class="rule-title">Cash and bank accounts</span><span class="rule-verdict">Counted in full</span></summary>
+            <dl>
+              <div><dt>Current accounts, savings, cash ISAs, cash at home, PayPal or Wise</dt><dd>Counted in full, at the balance on your zakah date. Money set aside for bills or a holiday still counts.</dd></div>
+              <div><dt>Joint accounts</dt><dd>Only your share is counted. Each owner works out zakah on their own share.</dd></div>
+              <div><dt>Money held for someone else</dt><dd>Not yours, so not counted: for example a child's savings in their name.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Gold and silver</span><span class="rule-verdict">Counted, on the pure metal</span></summary>
+            <dl>
+              <div><dt>Coins and bars</dt><dd>Counted in full, on the pure metal content (22ct is 91.6% gold). <em>All schools agree.</em></dd></div>
+              <div><dt>Jewellery you wear</dt><dd>Counted by default (the Hanafi school, and the cautious view). You can exempt it in the settings (Maliki, Shafi'i, Hanbali).</dd></div>
+              <div><dt>Don't know the weight?</dt><dd>We estimate it from typical weights of bangles, chains, rings and sets. Weighing it is better if you can.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Shares and crypto</span><span class="rule-verdict">Depends on why you hold them</span></summary>
+            <dl>
+              <div><dt>Shares held long term</dt><dd>25% of market value (the NZF method), or your own figure. Shares where we don't know your intent are counted in full until you tell us.</dd></div>
+              <div><dt>Shares for trading</dt><dd>Counted in full.</dd></div>
+              <div><dt>Crypto</dt><dd>Counted in full at its value on your zakah date. <em>A minority view treats it differently.</em></dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Pensions</span><span class="rule-verdict">Pots partly counted</span></summary>
+            <dl>
+              <div><dt>Pension pot (defined contribution, workplace or SIPP)</dt><dd>25% of the pot (the NZF view: due even before you can access it), or your own figure. Some scholars say nothing is due until you can access it; you can choose that view.</dd></div>
+              <div><dt>Final salary or state pension</dt><dd>Not counted, because there's no pot you own.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Business</span><span class="rule-verdict">Stock and cash counted</span></summary>
+            <dl>
+              <div><dt>Stock and business cash</dt><dd>Counted in full, with stock at the price you would sell it for.</dd></div>
+              <div><dt>Equipment and premises</dt><dd>Not counted: vans, tools and buildings you use to run the business.</dd></div>
+              <div><dt>Bills the business must pay</dt><dd>Taken off if due in the next 12 months.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Money owed to you</span><span class="rule-verdict">Counted if you'll get it back</span></summary>
+            <dl>
+              <div><dt>You expect to be repaid</dt><dd>Counted in full.</dd></div>
+              <div><dt>Repayment is doubtful</dt><dd>Not counted now. Pay zakah on it when you receive it.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Property</span><span class="rule-verdict">Only if bought to sell</span></summary>
+            <dl>
+              <div><dt>Your home</dt><dd>Not counted.</dd></div>
+              <div><dt>A rental</dt><dd>The value isn't counted. Rent you've saved is already in your bank balance.</dd></div>
+              <div><dt>Bought to sell</dt><dd>Counted at what it would sell for today.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Debts</span><span class="rule-verdict">Next 12 months taken off</span></summary>
+            <dl>
+              <div><dt>Credit cards, overdrafts, bills due</dt><dd>Taken off in full if due within 12 months.</dd></div>
+              <div><dt>Mortgage, car finance, student loan</dt><dd>Only the next 12 months of payments (without interest), never the whole balance.</dd></div>
+              <div><dt>Another view</dt><dd>You can choose the Shafi'i view of no deduction in the settings.</dd></div>
+            </dl>
+          </details>
+          <details class="rule"><summary><span class="rule-title">Personal items</span><span class="rule-verdict">Not counted</span></summary>
+            <dl>
+              <div><dt>Car, furniture, phone, clothes</dt><dd>These carry no zakah.</dd></div>
+            </dl>
+          </details>
+        </div>
       </section>
 
       <section class="learn-section" id="year">
@@ -131,11 +176,15 @@
         <h3>Fundraising this Ramadan?</h3>
         <p>Get your own copy of this calculator with your fundraiser's donate button, to share on WhatsApp, Instagram or your own website.</p>
         <div class="learn-cta">
-          <a class="btn primary big" href="index.html">Work out my zakah</a>
+          <a class="btn primary big" href="index.html#start" data-keep-query>Work out my zakah</a>
           <a class="btn ghost" href="share.html">Make my own link</a>
         </div>
       </section>
     </main>
+  </div>
+
+  <div class="sticky-begin">
+    <a class="btn primary big" href="index.html#start" data-keep-query>Begin the calculator <span aria-hidden="true">→</span></a>
   </div>
 
   <footer class="footer wrap">
@@ -146,6 +195,8 @@
   <script type="module">
     import { SOURCES } from './js/zakat-engine.js';
     const c = window.ZAKAH_CONFIG || {};
+    // Keep a personal fundraiser link (?link=...) on the way back to the calculator.
+    if (location.search) document.querySelectorAll('a[href^="index.html"]').forEach((a) => { const [p, h] = a.getAttribute('href').split('#'); a.href = p + location.search + (h ? '#' + h : ''); });
     const $ = (s) => document.querySelector(s);
     const set = (sel, text) => document.querySelectorAll(sel).forEach((el) => { el.textContent = text; });
     set('.organiser', c.organiserName || 'the organiser');

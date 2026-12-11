@@ -95,8 +95,16 @@ Placeholders in `config.js`, ready to fill in:
   the scholar's name. It never claims an approval that hasn't been given.
 - `verifiedBy`: `{ name, logo, url }`. Until a name is set, the line reads "Follows National Zakat
   Foundation guidance".
-- `freeTextEntry`: "I'll type it all" is off for now. Set it to `true` to offer it again (needs
-  `ANTHROPIC_API_KEY`); the code in `chat.js` (`describe`, `followUps`) is kept.
+- `freeTextEntry`: "Chat with me" (conversation mode, `netlify/functions/chat.mjs`). People describe
+  everything in their own words and ask questions as they go; Claude gathers the facts and the
+  engine applies the rules. Off until `ANTHROPIC_API_KEY` is set on Netlify; if the AI is
+  unavailable it falls back to step by step. `CLAUDE_MODEL` switches the model.
+- `emailEnabled`: shows the "Email me my breakdown" buttons. Off until Brevo is set up.
+- `endScreen`: the result screen, `'a'` Receipt (live), `'b'` Statement or `'c'` Impact. Each shows
+  one headline, one line, one Give button, one note and "Not ready? Save it for later" (email or a
+  calendar reminder). On localhost a switcher at the bottom flips between them, and
+  "Jump to result" fills in sample answers. Locally, emails are previewed at `/__email-preview`
+  instead of being sent.
 
 ## The chat (added 23 Nov 2026)
 

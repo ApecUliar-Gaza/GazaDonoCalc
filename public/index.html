@@ -71,7 +71,7 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </form>
-        <p class="fineprint chat-ai-note">If you type a full description, it is sent to an AI service only to read it. We don't store it. The rulings come from fixed rules, not the AI.</p>
+        <p class="fineprint chat-ai-note">In "Chat with me", your messages go to an AI service (Anthropic's Claude) so it can understand them. We don't store them. The zakah rules come from fixed, reviewable rules, not the AI.</p>
       </div>
     </section>
 
@@ -104,28 +104,7 @@
           <div id="breakdown"></div>
         </details>
 
-        <form id="email-form" class="email" novalidate>
-          <h3>Email me this breakdown</h3>
-          <p class="hint">Get a copy with every rule and source, to keep or check with your imam.</p>
-          <div class="grid two">
-            <label>First name (optional)<input type="text" id="first-name" autocomplete="given-name" maxlength="60"></label>
-            <label>Email<input type="email" id="email" autocomplete="email" required maxlength="200"></label>
-          </div>
-          <label class="hp" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
-          <label class="check"><input type="checkbox" id="marketing">
-            <span>Yes, also send me Ramadan reminders and updates on <span class="campaign-label">the Gaza orphans fundraiser</span> from <span class="organiser">the organiser</span>. You can unsubscribe at any time.</span></label>
-          <div id="turnstile"></div>
-          <button type="submit" class="btn primary" id="email-btn">Email my breakdown</button>
-          <p id="email-status" class="status" role="status" aria-live="polite"></p>
-          <p class="fineprint">We use your email to send this breakdown. We only add you to the mailing list if you tick the box. We don't keep your financial details. See our <a href="privacy.html" target="_top">privacy notice</a>.</p>
-        </form>
-
-        <div class="thanks hidden" id="thanks" tabindex="-1">
-          <h3>JazakAllahu khayran. Your breakdown is on its way.</h3>
-          <p id="thanks-text">Check your inbox in the next few minutes. One last step: turn your zakah into help for orphans in Gaza today.</p>
-          <a id="thanks-link" class="btn primary" href="#" target="_blank" rel="noopener">Give now</a>
-          <p class="fineprint">Know someone who needs to work out their zakah? <a href="#" id="thanks-share">Share this calculator on WhatsApp</a>.</p>
-        </div>
+        <button type="button" class="btn ghost email-open" data-open-email>Email me this breakdown</button>
       </section>
 
       <section class="panel" id="review">
@@ -253,6 +232,47 @@
       <p class="item-note"></p>
     </div>
   </template>
+
+  <!-- "Not ready? Save it for later": email or a calendar reminder -->
+  <dialog class="sheet" id="later-sheet" aria-labelledby="later-title">
+    <button type="button" class="sheet-close" data-close-sheet aria-label="Close">×</button>
+    <h3 id="later-title">Save it for later</h3>
+    <p class="hint">Your zakah is worked out. Keep it, and give when you're ready.</p>
+    <button type="button" class="btn primary" data-open-email>Email me my breakdown</button>
+    <p class="later-or">or remind me</p>
+    <div class="later-times">
+      <button type="button" class="btn ghost" data-remind-at="tonight">Tonight</button>
+      <button type="button" class="btn ghost" data-remind-at="friday">On Friday</button>
+      <button type="button" class="btn ghost" data-remind-at="week">In a week</button>
+    </div>
+  </dialog>
+
+  <!-- Email the breakdown: opened from the result screen -->
+  <dialog class="sheet" id="email-sheet" aria-labelledby="email-sheet-title">
+    <button type="button" class="sheet-close" data-close-sheet aria-label="Close">×</button>
+          <form id="email-form" class="email" novalidate>
+            <h3 id="email-sheet-title">Email me my breakdown</h3>
+            <p class="hint">Get a copy with every rule and source, to keep or check with your imam.</p>
+            <div class="grid two">
+              <label>First name (optional)<input type="text" id="first-name" autocomplete="given-name" maxlength="60"></label>
+              <label>Email<input type="email" id="email" autocomplete="email" required maxlength="200"></label>
+            </div>
+            <label class="hp" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+            <label class="check"><input type="checkbox" id="marketing">
+              <span>Yes, also send me Ramadan reminders and updates on <span class="campaign-label">the Gaza orphans fundraiser</span> from <span class="organiser">the organiser</span>. You can unsubscribe at any time.</span></label>
+            <div id="turnstile"></div>
+            <button type="submit" class="btn primary" id="email-btn">Email my breakdown</button>
+            <p id="email-status" class="status" role="status" aria-live="polite"></p>
+            <p class="fineprint">We use your email to send this breakdown. We only add you to the mailing list if you tick the box. We don't keep your financial details. See our <a href="privacy.html" target="_top">privacy notice</a>.</p>
+          </form>
+
+          <div class="thanks hidden" id="thanks" tabindex="-1">
+            <h3>JazakAllahu khayran. Your breakdown is on its way.</h3>
+            <p id="thanks-text">Check your inbox in the next few minutes. One last step: turn your zakah into help for orphans in Gaza today.</p>
+            <a id="thanks-link" class="btn primary" href="#" target="_blank" rel="noopener">Give now</a>
+            <p class="fineprint">Know someone who needs to work out their zakah? <a href="#" id="thanks-share">Share this calculator on WhatsApp</a>.</p>
+          </div>
+  </dialog>
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="js/app.js"></script>

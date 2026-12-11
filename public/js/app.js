@@ -4,6 +4,7 @@ import {
 import { fundraiserFrom } from './fundraiser.js';
 import { pageCoinScene } from './coins.js';
 import { startChat } from './chat.js';
+import { renderEnd, reminderFile, END_SCREENS } from './end-screen.js';
 
 const cfg = window.ZAKAH_CONFIG || {};
 const params = new URLSearchParams(location.search);
@@ -86,6 +87,28 @@ async function parseText(text) {
   return { assets, liabilities };
 }
 
+// Conversation mode: send the whole conversation, get Claude's reply and the full picture so
+// far, which replaces the rows the chat filled in before.
+async function chatTurn(messages) {
+  const res = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error === 'turn_limit' ? 'turn_limit' : data.error === 'busy' ? 'busy' : 'ai_unavailable');
+    throw err;
+  }
+  state.assets.length = 0;
+  state.liabilities.length = 0;
+  state.assets.push(...data.assets.map((a) => ({
+    id: nextId++, ...a, amount: toBase(a.amount, a.currency), karat: a.karat && KARAT_PURITY[a.karat] ? a.karat : null,
+  })));
+  state.liabilities.push(...data.liabilities.map((l) => ({ id: nextId++, ...l, amount: toBase(l.amount, l.currency) })));
+  if (data.alreadyPaid != null) state.settings.alreadyPaid = data.alreadyPaid;
+  if (data.hawl) { state.settings.hawl = data.hawl; document.querySelector(`input[name=hawl][value=${data.hawl}]`)?.click(); }
+  showQuestions([], data.ignored);
+  render();
+  return data;
+}
+
 let chatResult = null; // the result bubble in the chat, kept up to date by render()
 let chatStarted = false;
 function onChatChange() {
@@ -126,29 +149,97 @@ function renderChatResult(result) {
   else head = `<p class="res-label">I need today's gold and silver prices</p><p>Add them in <a href="#settings">the settings</a> and your total will appear.</p>`;
   const sums = `<p class="res-sum">${m(result.zakatableAssets)} counted, less ${m(result.deductions)} of debts, is ${m(result.netZakatable)}. Zakah is 2.5% of that${result.alreadyPaid ? `, less the ${m(result.alreadyPaid)} you have already given` : ''}.</p>`;
   const flags = result.flags.length ? `<p class="res-flags"><b>Worth checking:</b> ${[...new Set(result.flags.map((f) => f.question))].map(esc).join(' ')}</p>` : '';
+  // A zakah amount and somewhere to give it: one of the three end screens.
+  const nChecks = new Set(result.flags.map((f) => f.question)).size;
+  if (result.status === 'due' && canGive && amount > 0) {
+    chatResult.innerHTML = renderEnd(endVariant(), {
+      result, m, href: esc($('#donate-link').href),
+      perYear: !fundraiser.custom && cfg.impactPerYear && state.settings.currency === 'GBP' ? cfg.impactPerYear : 0,
+      confirmed: !!cfg.zakahConfirmed && !fundraiser.custom,
+      charity: esc(cfg.charityName || 'the charity'), custom: !!fundraiser.custom,
+      flags: nChecks ? `${nChecks} thing${nChecks > 1 ? 's' : ''}` : '',
+    });
+    return;
+  }
   const give = canGive
-    ? (amount > 0
-      ? `${impactLine(amount)}<a class="btn donate-btn big give-amount" href="${esc($('#donate-link').href)}" target="_blank" rel="noopener" data-amount="${amount.toFixed(2)}">Give my ${m(amount)} now</a>
-         <p class="fineprint">We copy the amount for you, so you can paste it on the donation page. ${zakahNote()}</p>`
-      : `<p>You can still give sadaqah to orphans in Gaza. Even a little is loved by Allah.</p><a class="btn donate-btn" href="${esc($('#donate-link').href)}" target="_blank" rel="noopener">Give sadaqah</a>`)
+    ? `<p>You can still give sadaqah to orphans in Gaza. Even a little is loved by Allah.</p><a class="btn donate-btn" href="${esc($('#donate-link').href)}" target="_blank" rel="noopener">Give sadaqah</a>`
     : '';
   chatResult.innerHTML = `${scholarLine}${head}${result.status === 'due' ? sums : ''}${flags}${give}
-    <p class="res-links"><a href="#email-form">Email me this breakdown</a> · <a href="#result">How each item was treated</a> · <button type="button" class="linkish" data-restart>Start again</button></p>`;
+    ${cfg.emailEnabled ? '<div class="res-actions"><button type="button" class="btn ghost" data-open-email>Email me my breakdown</button></div>' : ''}
+    <p class="res-links"><a href="#result">How each item was treated</a> · <button type="button" class="linkish" data-restart>Start again</button></p>`;
 }
 
-// What their zakah could do, from the fundraiser's own giving levels.
-function impactLine(amount) {
-  if (fundraiser.custom || !cfg.impactPerYear) return '';
-  const per = cfg.impactPerYear;
-  const m = (v) => formatMoney(v, 'GBP').replace('.00', '');
-  if (state.settings.currency !== 'GBP') return '';
-  if (amount >= per) {
-    const n = Math.floor(amount / per);
-    return `<p class="impact">That's enough to <b>sponsor ${n} orphan${n > 1 ? 's' : ''} in Gaza for a year</b> (${m(per)} each).</p>`;
-  }
-  const months = Math.max(1, Math.floor(amount / (per / 12)));
-  return `<p class="impact">That's about <b>${months} month${months > 1 ? 's' : ''} of care for an orphan in Gaza</b> (${m(per)} sponsors one for a year).</p>`;
+// Which end screen: ?end=a|b|c (for previewing), then config.endScreen, then "a".
+function endVariant() {
+  const v = new URLSearchParams(location.search).get('end') || (isLocal ? localStorage.getItem('zakah-end') : null) || cfg.endScreen || 'a';
+  return END_SCREENS[v] ? v : 'a';
 }
+const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+
+// Preview switcher, only on localhost: flip between the three end screens.
+if (isLocal && !embedded) {
+  const bar = document.createElement('div');
+  bar.className = 'preview-switch';
+  bar.innerHTML = `<span>End screen</span>${Object.entries(END_SCREENS).map(([k, name]) => `<button type="button" data-end="${k}">${k.toUpperCase()} · ${name}</button>`).join('')}<button type="button" data-demo>Jump to result</button>`;
+  document.body.appendChild(bar);
+  const mark = () => bar.querySelectorAll('[data-end]').forEach((b) => b.classList.toggle('on', b.dataset.end === endVariant()));
+  mark();
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.end) {
+      localStorage.setItem('zakah-end', b.dataset.end);
+      const u = new URL(location.href); u.searchParams.delete('end'); history.replaceState(null, '', u);
+      mark();
+      render();
+    }
+    if (b.hasAttribute('data-demo')) demoResult();
+  });
+}
+
+// Fill in a typical set of answers and go straight to the result (localhost preview only).
+function demoResult() {
+  chat.restart();
+  state.assets.length = 0;
+  state.liabilities.length = 0;
+  state.assets.push(
+    { id: nextId++, category: 'cash', description: 'Cash and bank accounts', amount: 18000 },
+    { id: nextId++, category: 'gold', description: 'Gold jewellery', grams: 40, karat: 22, use: 'personal_jewellery' },
+    { id: nextId++, category: 'shares', description: 'Long-term shares', amount: 24000, intent: 'long_term' },
+    { id: nextId++, category: 'pension', description: 'Pension pot', amount: 60000, pensionType: 'defined_contribution' },
+  );
+  state.liabilities.push({ id: nextId++, kind: 'due_within_12_months', description: 'Debts due within 12 months', amount: 2520 });
+  state.settings.hawl = 'yes';
+  document.querySelector('input[name=hawl][value=yes]')?.click();
+  setStage('chat');
+  chat.finish();
+  window.scrollTo({ top: 0 });
+}
+
+// End screen: "Save it for later" sheet (email or a calendar reminder) and the email sheet.
+const openSheet = (id) => { const d = $(id); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-later]')) openSheet('#later-sheet');
+  if (e.target.closest('[data-open-email]')) {
+    $('#later-sheet').close?.();
+    openSheet('#email-sheet');
+    setTimeout(() => $('#email').focus(), 50);
+  }
+  const sheet = e.target.closest('[data-close-sheet]')?.closest('dialog') || (e.target.matches('dialog.sheet') ? e.target : null);
+  if (sheet) sheet.close?.();
+  const at = e.target.closest('[data-remind-at]');
+  if (at) {
+    const r = calculate(state);
+    const amount = r.status === 'due' ? formatMoney(r.zakahDue, state.settings.currency) : '';
+    const { ics, date } = reminderFile(at.dataset.remindAt, { amount, url: location.origin + location.pathname + location.search });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = 'zakah-reminder.ics';
+    a.click();
+    $('#later-sheet').close?.();
+    toast(`Reminder for ${date.toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}. Open the file to add it to your calendar.`);
+  }
+});
 
 function zakahNote() {
   if (fundraiser.custom) return 'If giving zakah, check the charity accepts it.';
@@ -193,7 +284,7 @@ function setupSticky() {
   if (stickyReady || embedded) return;
   stickyReady = true;
   const bar = $('#sticky-total');
-  // Shown once the result is off screen, but never over the chat (it would cover the input).
+  // Shown once the result is off screen, but never over the chat or the end screen.
   let totalSeen = true;
   let chatSeen = true;
   const update = () => bar.classList.toggle('hidden', totalSeen || chatSeen);
@@ -201,7 +292,7 @@ function setupSticky() {
     totalSeen = entry.isIntersecting || entry.boundingClientRect.top < 0;
     update();
   }).observe($('#result .total'));
-  new IntersectionObserver(([entry]) => { chatSeen = entry.isIntersecting; update(); }).observe($('#describe .chat-form'));
+  new IntersectionObserver(([entry]) => { chatSeen = entry.isIntersecting; update(); }).observe($('#describe')); // the end screen has its own give button
 }
 
 // ---------- settings ----------
@@ -421,6 +512,7 @@ $('#email-form').addEventListener('submit', async (e) => {
     status.textContent = data.doubleOptIn
       ? 'Sent. Check your inbox, and click the confirmation link to join the Ramadan list.'
       : data.subscribed ? 'Sent, and you are on the Ramadan list. JazakAllahu khayran.' : 'Sent. Check your inbox.';
+    if (data.preview) { status.innerHTML = 'Local preview: the email was not sent. <a href="/__email-preview" target="_blank">Open the email</a>.'; $('#thanks').append(status); }
   } catch (err) {
     status.textContent = err.message;
   } finally {
@@ -509,22 +601,32 @@ $('#describe [data-show-all]').addEventListener('click', (e) => {
   e.currentTarget.textContent = on ? 'Hide my answers' : 'Show my answers';
 });
 
+// Until email is set up, hide every email button; "Save it for later" offers reminders only.
+if (!cfg.emailEnabled) {
+  document.querySelectorAll('[data-open-email]').forEach((el) => el.remove());
+  $('#later-sheet .later-or').textContent = 'Remind me to give';
+}
 setupScholarBadge();
 setupVerified();
 setupDonate();
 mirrorDonate();
 setupCoins();
-startChat({
+const chat = startChat({
   root: $('#describe'),
   state,
   newId: () => nextId++,
   onChange: onChatChange,
   onDone: onChatDone,
   parseText,
+  chatTurn,
   freeText: !!cfg.freeTextEntry,
 });
 chatStarted = true;
 if (embedded) setStage('chat');
+// "Begin" on the Learn more page links to index.html#start: go straight to the questions.
+if (location.hash === '#start') { setStage('chat'); history.replaceState(null, '', location.pathname + location.search); }
+// Keep a personal fundraiser link (?link=...) when moving to and from Learn more.
+if (location.search) document.querySelectorAll('a[href^="learn.html"]').forEach((a) => { a.href = 'learn.html' + location.search; });
 setupEmbed();
 setupTurnstile();
 loadPrices();

@@ -24,9 +24,17 @@ window.ZAKAH_CONFIG = {
   // "Verified by" line on the welcome screen. Until a name is set it reads "Follows National
   // Zakat Foundation guidance". logo is optional (a path like 'img/partner.svg'), url too.
   verifiedBy: { name: '', logo: '', url: '' }, // e.g. { name: 'Masjid Al-Noor', logo: 'img/al-noor.svg', url: 'https://…' }
-  // "I'll type it all": describe everything in one message and let the AI read it. Off for now;
-  // set true to offer it again (needs ANTHROPIC_API_KEY).
+  // Conversation mode ("Chat with me"): people describe everything in their own words and can
+  // ask questions as they go; Claude gathers the facts, the engine applies the rules. Needs
+  // ANTHROPIC_API_KEY on Netlify. If the AI is unavailable, the chat falls back to step by step.
+  // Set false to offer step by step only.
   freeTextEntry: false,
+  // Email buttons ("Email me my breakdown"). Keep false until Brevo is set up on Netlify
+  // (BREVO_API_KEY, SENDER_EMAIL); then set true.
+  emailEnabled: false,
+  // Which end screen people see after the questions: 'a' Receipt, 'b' Statement, 'c' Impact.
+  // (On localhost a switcher at the bottom lets you flip between them.)
+  endScreen: 'a',
   // What a gift achieves, from the fundraiser's giving levels: £480 sponsors one orphan for a
   // year. Shown next to the person's zakah ("enough to sponsor 2 orphans"). null hides it.
   impactPerYear: 480,
