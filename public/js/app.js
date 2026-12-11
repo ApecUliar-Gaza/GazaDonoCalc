@@ -12,6 +12,19 @@ const embedded = params.get('embed') === '1';
 if (embedded) document.body.classList.add('embed');
 const $ = (sel, root = document) => root.querySelector(sel);
 
+// ---------- stages: welcome -> questions -> result ----------
+// One page, shown a stage at a time so phones see one job per screen.
+function setStage(stage) {
+  document.body.dataset.stage = stage;
+  $('#welcome').classList.toggle('hidden', stage !== 'welcome');
+  $('#describe').classList.toggle('hidden', stage === 'welcome');
+}
+$('#begin').addEventListener('click', () => {
+  setStage('chat');
+  window.scrollTo({ top: 0 });
+  if (window.matchMedia('(hover: hover)').matches) $('#describe .chat-input').focus({ preventScroll: true });
+});
+
 const state = {
   assets: [],
   liabilities: [],
@@ -82,10 +95,22 @@ function onChatChange() {
 
 function onChatDone(el) {
   chatResult = el;
-  $('#review').classList.remove('hidden');
-  $('#result').classList.remove('hidden');
-  setupSticky();
+  showAfter();
   render();
+}
+
+// The full result, the editable answers, the fundraiser link and the giving scene.
+let sceneStarted = false;
+function showAfter() {
+  setStage('result');
+  $('#after').classList.remove('hidden');
+  if (!embedded) $('#own-link').classList.remove('hidden');
+  setupSticky();
+  if (!sceneStarted && !embedded) {
+    sceneStarted = true;
+    $('#giving-scene').classList.remove('hidden');
+    pageCoinScene({ scene: $('#giving-scene'), stage: $('#scene-giving'), messageEl: $('#giving-message'), contentWidth: 1120 });
+  }
 }
 
 // The result inside the chat: amount, what it means, and the push to give.
@@ -156,16 +181,8 @@ function showQuestions(questions = [], ignored = []) {
   box.classList.toggle('hidden', !parts.length);
 }
 
-function showReview() {
-  $('#review').classList.remove('hidden');
-  $('#result').classList.remove('hidden');
-  setupSticky();
-  render();
-  $('#review').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 const blankAsset = () => ({ id: nextId++, category: 'cash', description: '', amount: null });
-document.querySelector('#describe .chat-head [data-restart]').addEventListener('click', () => { chatResult = null; });
+document.querySelector('#describe .chat-top [data-restart]').addEventListener('click', () => { chatResult = null; });
 const blankLiability = () => ({ id: nextId++, kind: 'due_within_12_months', description: '', amount: null });
 $('#add-asset').addEventListener('click', () => { state.assets.push(blankAsset()); render(); });
 $('#add-liability').addEventListener('click', () => { state.liabilities.push(blankLiability()); render(); });
@@ -197,6 +214,7 @@ bindSetting('#set-nisab', 'nisabMetal');
 bindSetting('#set-jewellery', 'jewellery');
 bindSetting('#set-debts', 'deductDebts', (v) => v === 'yes');
 bindSetting('#set-year', 'yearType');
+bindSetting('#set-pension', 'pensionView');
 $('#set-currency').value = state.settings.currency;
 $('#price-gold').addEventListener('input', (e) => { state.prices.goldPerGram = Number(e.target.value) || null; render(false); });
 $('#price-silver').addEventListener('input', (e) => { state.prices.silverPerGram = Number(e.target.value) || null; render(false); });
@@ -438,13 +456,12 @@ function showThanks(data) {
 function mirrorDonate() {
   const main = $('#donate-link');
   const off = $('#donate').classList.contains('hidden');
-  ['#top-donate', '#sticky-donate'].forEach((sel) => {
+  ['#sticky-donate'].forEach((sel) => {
     const el = $(sel);
     if (!el) return;
     if (off) { el.remove(); return; }
     el.href = main.href;
   });
-  if (!off && fundraiser.custom) $('#top-donate').textContent = fundraiser.name ? `Give with ${fundraiser.name}` : 'Donate';
 }
 
 function setupCoins() {
@@ -457,25 +474,43 @@ function setupCoins() {
     sceneBtn.textContent = donate.textContent;
   }
   if (fundraiser.custom && fundraiser.cause) $('#scene-title').textContent = `Let your zakah reach those in need: ${fundraiser.cause}`;
-  if (embedded) { $('#giving-scene').remove(); return; }
-  pageCoinScene({ scene: $('#giving-scene'), stage: $('#scene-giving'), messageEl: $('#giving-message') });
+  if (embedded) $('#giving-scene').remove();
 }
 
-// "Scholar approved" badge, shown only once config.scholarReview.approved is set.
+// Scholar seal: "review in progress" until config.scholarReview.approved is set, then the
+// scholar's name. It never claims an approval that hasn't been given.
 function setupScholarBadge() {
   const r = cfg.scholarReview;
   if (!r?.approved) return;
   const text = `Reviewed and approved by ${r.name ? esc(r.name) : 'a qualified scholar'}${r.date ? `, ${esc(r.date)}` : ''}`;
   const badge = $('#scholar-badge');
   badge.querySelector('.scholar-text').innerHTML = text;
-  badge.classList.remove('hidden');
-  const sub = document.querySelector('#describe .chat-head span:not(.chat-avatar)');
-  if (sub) sub.textContent = `Scholar approved · follows National Zakat Foundation guidance`;
+  badge.classList.add('approved');
   scholarLine = `<p class="res-scholar"><span aria-hidden="true">✓</span> ${text}</p>`;
 }
 let scholarLine = '';
 
+// "Verified by" line: shows the organisation (and its logo) once config.verifiedBy is filled in.
+function setupVerified() {
+  const v = cfg.verifiedBy;
+  if (!v?.name) return;
+  const el = $('#verified');
+  const logo = v.logo ? `<img class="verified-logo" src="${esc(v.logo)}" alt="" height="20">` : '';
+  const name = v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a>` : esc(v.name);
+  el.innerHTML = `${logo}<span class="verified-text">Verified by <strong>${name}</strong></span>`;
+  el.classList.add('is-verified');
+}
+
+// Typing everything in one message is switched off for now (config.freeTextEntry).
+if (!cfg.freeTextEntry) $('#describe .chat-ai-note').remove();
+$('#describe [data-show-all]').addEventListener('click', (e) => {
+  const on = $('#describe .chat-log').classList.toggle('show-all');
+  e.currentTarget.setAttribute('aria-pressed', String(on));
+  e.currentTarget.textContent = on ? 'Hide my answers' : 'Show my answers';
+});
+
 setupScholarBadge();
+setupVerified();
 setupDonate();
 mirrorDonate();
 setupCoins();
@@ -486,8 +521,10 @@ startChat({
   onChange: onChatChange,
   onDone: onChatDone,
   parseText,
+  freeText: !!cfg.freeTextEntry,
 });
 chatStarted = true;
+if (embedded) setStage('chat');
 setupEmbed();
 setupTurnstile();
 loadPrices();

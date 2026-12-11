@@ -52,7 +52,7 @@ export function goldAnswer(text) {
   return { kind: 'pieces', n: null };
 }
 
-export function startChat({ root, state, newId, onChange, onDone, parseText }) {
+export function startChat({ root, state, newId, onChange, onDone, parseText, freeText = true }) {
   const log = root.querySelector('.chat-log');
   const form = root.querySelector('.chat-form');
   const input = root.querySelector('.chat-input');
@@ -63,9 +63,15 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
   let handler = null; // what to do with the next typed answer
   let queue = []; // steps still to ask
   let busy = false;
+  let total = 0; // steps in this run, for the progress bar
+  const bar = root.querySelector('.chat-progress span');
+  const progress = (f) => { if (bar) bar.style.width = `${Math.round(Math.min(Math.max(f, 0), 1) * 100)}%`; };
 
   // ---------- output ----------
+  // Each answer starts a fresh screen: earlier messages are marked "past" (hidden on the
+  // page, shown again with "Show my answers"), so only the current question is in view.
   function bubble(html, who = 'bot', extraClass = '') {
+    if (who === 'me') log.querySelectorAll('.msg:not(.past)').forEach((el) => el.classList.add('past'));
     const b = document.createElement('div');
     b.className = `msg ${who} ${extraClass}`.trim();
     b.innerHTML = html;
@@ -74,11 +80,13 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
     return b;
   }
   const say = (html, extra) => bubble(html, 'bot', extra);
-  const tip = (html) => bubble(`<span class="tip-label">How to find it</span>${html}`, 'bot', 'tip');
+  // A tip or a "sorry, I need a number" keeps the same question on screen.
+  const reshowQuestion = () => [...log.querySelectorAll('.msg.q')].pop()?.classList.remove('past');
+  const tip = (html) => { reshowQuestion(); return bubble(`<span class="tip-label">How to find it</span>${html}`, 'bot', 'tip'); };
 
   // chips: [{label, value?, run?}]. Typing is always allowed too.
   function ask(html, chips = [], onAnswer, { placeholder = 'Type your answer…', numeric = false } = {}) {
-    say(html);
+    bubble(html, 'bot', 'q');
     setChips(chips, onAnswer);
     handler = onAnswer;
     input.placeholder = placeholder;
@@ -125,6 +133,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
       }
       const n = parseMoney(text);
       if (n === null) {
+        reshowQuestion();
         say("Sorry, I need a number for that, like <b>2500</b> or <b>2.5k</b>. A rough figure is fine.");
         return setChips(chips, onAnswer);
       }
@@ -145,6 +154,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
   const addDebt = (l) => { state.liabilities.push({ id: newId(), ...l }); onChange(); };
 
   function next() {
+    if (total) progress((total - queue.length) / total);
     const step = queue.shift();
     if (step) step();
     else finish();
@@ -424,6 +434,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
       const onPieces = (t) => {
         const pieces = parsePieces(t);
         if (!pieces.length) {
+          reshowQuestion();
           say('I didn\'t catch any pieces there. Try something like <b>"2 bangles, a necklace and 3 rings"</b>.');
           return setChips(pieceChips, onPieces);
         }
@@ -455,6 +466,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
       say(`Here's what I understood:<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>You can fix anything in <a href="#review">the details</a> below.`);
       // Then only the follow-up questions the engine still has.
       queue = [...followUps(), steps.paid, steps.hawl];
+      total = queue.length;
       next();
     } catch (err) {
       thinking.remove();
@@ -519,6 +531,8 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
 
   // ---------- result ----------
   function finish() {
+    progress(1);
+    root.classList.add('done');
     handler = null;
     clearChips();
     input.placeholder = 'Want to change something? Type it, or edit the details below';
@@ -535,17 +549,24 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
 
   function stepByStep() {
     queue = ['cash', 'gold', 'silver', 'shares', 'pension', 'crypto', 'business', 'owed', 'property', 'debts', 'paid', 'hawl'].map((k) => steps[k]);
+    total = queue.length;
     next();
   }
 
   function begin() {
     log.innerHTML = '';
     queue = [];
+    total = 0;
+    progress(0);
+    root.classList.remove('done');
     state.assets.length = 0;
     state.liabilities.length = 0;
     state.settings.alreadyPaid = 0;
     onChange();
     say("Assalamu alaykum! I'll help you work out your zakah in about two minutes. I'll ask short questions, and if you don't know a figure, I'll show you how to find it. A rough number is fine.");
+    // Typing everything in one message is switched off for now; describe() and followUps()
+    // stay ready for when config.freeTextEntry is turned back on.
+    if (!freeText) return stepByStep();
     ask('Shall I ask you step by step, or would you like to tell me everything in one message?', [
       { label: 'Ask me step by step', primary: true, run: stepByStep },
       { label: "I'll type it all", run: () => ask('Go ahead. Tell me like you\'d tell a friend, e.g. <i>"£5k savings, 40g of 22ct gold I wear, a £30k workplace pension and £2k on my credit card"</i>.', [], (t) => describe(t), { placeholder: 'Describe your savings, gold, pension, debts…' }) },

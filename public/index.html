@@ -2,215 +2,228 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zakah Assistant: work out your zakah in plain words</title>
-  <meta name="description" content="Describe your savings, gold, shares and pension in your own words. Get a clear zakah breakdown based on mainstream scholarly guidance, and support orphans in Gaza.">
-  <meta property="og:title" content="Zakah Assistant: work out your zakah in plain words">
-  <meta property="og:description" content="Type “£5k savings, some gold and a pension” and get your zakah breakdown in a minute.">
-  <meta property="og:image" content="img/zakah-banner.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zakah Assistant: work out your zakah in two minutes</title>
+  <meta name="description" content="Answer a few plain questions about your savings, gold, shares and pension. Get a clear zakah breakdown based on mainstream scholarly guidance, and support orphans in Gaza.">
+  <meta property="og:title" content="Zakah Assistant: work out your zakah in two minutes">
+  <meta property="og:description" content="Plain questions, every rule explained, and a way to give to orphans in Gaza.">
+  <meta property="og:image" content="https://gazadonocalc.netlify.app/img/zakah-banner.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0b3d2a">
+  <meta name="theme-color" content="#0e1512">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌙</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23e9c77b%22/><path d=%22M18 14.2A6.4 6.4 0 0 1 9.8 6a6.4 6.4 0 1 0 8.2 8.2z%22 fill=%22%231a1406%22/></svg>">
   <script src="config.js"></script>
 </head>
-<body>
-  <header class="hero">
-    <div class="hero-pattern" aria-hidden="true"></div>
-    <nav class="topbar wrap" aria-label="Site">
-      <span class="brand"><span aria-hidden="true">☾</span> Zakah Assistant</span>
-      <a class="btn donate-btn small" id="top-donate" href="#" target="_blank" rel="noopener">Give to Gaza orphans</a>
-    </nav>
-    <div class="wrap hero-inner">
-      <div class="hero-text">
-      <p class="eyebrow"><span class="moon" aria-hidden="true">☾</span> Ramadan zakah, made simple</p>
-      <h1>Work out your zakah in a two-minute chat</h1>
-      <p class="lead">Answer a few simple questions. Don't know a figure? We'll show you where to find it. You get a clear breakdown, with every rule explained, and can give it straight to orphans in Gaza.</p>
-      <a class="btn primary big hero-start" href="#describe">Start the chat <span aria-hidden="true">↓</span></a>
-      <ul class="trust">
-        <li>Based on National Zakat Foundation guidance</li>
-        <li>Free, and we don't store your figures</li>
-        <li>Takes about two minutes</li>
-      </ul>
-      <p class="hosted-by hidden" id="hosted-by"></p>
-      <p class="scholar-badge hidden" id="scholar-badge"><span class="seal" aria-hidden="true">✓</span><span class="scholar-text"></span></p>
-      </div>
+<body data-stage="welcome">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./" aria-label="Zakah Assistant, home">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+        <span class="brand-text"><strong>Zakah Assistant</strong><span>Free zakah calculator</span></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Site">
+        <a href="learn.html" class="nav-link" target="_top">How it works</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="card chat" id="describe" aria-label="Zakah chat">
-      <div class="chat-head">
-        <span class="chat-avatar" aria-hidden="true">☾</span>
-        <div><strong>Zakah assistant</strong><span>Answers follow National Zakat Foundation guidance</span></div>
-        <button type="button" class="btn link small" data-restart>Start again</button>
+  <main>
+    <!-- 1. Welcome -->
+    <section class="welcome wrap" id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-text">
+        <p class="hosted-by hidden" id="hosted-by"></p>
+        <h1 id="welcome-title">Work out your zakah in two minutes.</h1>
+        <p class="lead">Plain questions, every rule explained, and a way to give to orphans in Gaza.</p>
+        <p class="seal" id="scholar-badge">
+          <svg class="seal-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="seal-tick" d="M8.5 12.2l2.3 2.3 4.7-4.8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="scholar-text">Scholar review in progress</span>
+        </p>
+      </div>
+      <div class="welcome-actions">
+        <p class="verified" id="verified">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span class="verified-text">Follows National Zakat Foundation guidance</span>
+        </p>
+        <button type="button" class="btn primary big" id="begin">Begin</button>
+        <a class="btn ghost" href="learn.html" target="_top">Learn more</a>
+      </div>
+      <figure class="welcome-art" aria-hidden="true">
+        <img src="img/hands.jpg" alt="" width="1200" height="705">
+      </figure>
+    </section>
+
+    <!-- 2. The questions -->
+    <section class="chat wrap hidden" id="describe" aria-label="Zakah questions">
+      <div class="chat-top">
+        <div class="chat-progress" aria-hidden="true"><span></span></div>
+        <button type="button" class="btn text small-text" data-show-all aria-pressed="false">Show my answers</button>
+        <button type="button" class="btn text small-text" data-restart>Start again</button>
       </div>
       <div class="chat-log" role="log" aria-live="polite"></div>
-      <div class="chat-chips"></div>
-      <form class="chat-form" autocomplete="off">
-        <input class="chat-input" type="text" maxlength="1500" aria-label="Your answer" placeholder="Type your answer…">
-        <button type="submit" class="btn primary chat-send" aria-label="Send">Send</button>
-      </form>
-      <p class="fineprint">If you type a full description, it is sent to an AI service only to read it. We don't store it. The rulings come from fixed rules, not the AI.</p>
-    </section>
-
-    <section class="card hidden" id="review">
-      <h2 class="step"><span>✎</span> The details: change any figure</h2>
-      <p class="hint">Everything you told the assistant is here. Change anything and your zakah updates straight away.</p>
-      <div id="questions" class="callout hidden"></div>
-      <h3 class="section-label">Assets</h3>
-      <div id="asset-list"></div>
-      <button type="button" class="btn small" id="add-asset">+ Add an asset</button>
-      <h3 class="section-label">Debts you can deduct</h3>
-      <p class="hint">Only debts due within the next 12 months, or the next 12 months of payments on a mortgage or long-term loan (not the interest).</p>
-      <div id="liability-list"></div>
-      <button type="button" class="btn small" id="add-liability">+ Add a debt</button>
-
-      <fieldset class="hawl">
-        <legend>Has your wealth been above the nisab for a full lunar year?</legend>
-        <p class="hint">Zakah is due once a year, on the anniversary of the day your wealth first reached the nisab. If you don't know the date, pick your best estimate (many people use Ramadan). Money you received during the year is added in on that date and doesn't need a year of its own (the Hanafi view, followed by NZF), so answer about your wealth as a whole.</p>
-        <div class="segmented" role="radiogroup">
-          <label><input type="radio" name="hawl" value="yes" checked><span>Yes</span></label>
-          <label><input type="radio" name="hawl" value="no"><span>Not yet</span></label>
-          <label><input type="radio" name="hawl" value="unsure"><span>Not sure</span></label>
-        </div>
-      </fieldset>
-
-      <details class="settings" id="settings">
-        <summary>Settings and scholarly choices</summary>
-        <div class="grid">
-          <label>Currency
-            <select id="set-currency">
-              <option value="GBP">£ GBP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="CAD">$ CAD</option><option value="AUD">$ AUD</option>
-            </select>
-          </label>
-          <label>Nisab based on
-            <select id="set-nisab">
-              <option value="silver">Silver, 612.36g (recommended by NZF: better for the poor)</option>
-              <option value="gold">Gold, 87.48g</option>
-            </select>
-          </label>
-          <label>Gold and silver jewellery you wear
-            <select id="set-jewellery">
-              <option value="include">Count it (Hanafi school, and the cautious view)</option>
-              <option value="exclude">Don't count it (Maliki, Shafi'i, Hanbali schools)</option>
-            </select>
-          </label>
-          <label>Debts
-            <select id="set-debts">
-              <option value="yes">Deduct debts due within 12 months (Hanafi, Hanbali, NZF)</option>
-              <option value="no">Don't deduct debts (Shafi'i view)</option>
-            </select>
-          </label>
-          <label>My zakah year is
-            <select id="set-year">
-              <option value="lunar">A lunar (Hijri) year: 2.5%</option>
-              <option value="solar">A solar year: 2.577%</option>
-            </select>
-          </label>
-          <label>Gold price per gram (<span class="cur-code">GBP</span>)
-            <input type="number" id="price-gold" min="0" step="0.01" inputmode="decimal">
-          </label>
-          <label>Silver price per gram (<span class="cur-code">GBP</span>)
-            <input type="number" id="price-silver" min="0" step="0.001" inputmode="decimal">
-          </label>
-        </div>
-        <p class="fineprint" id="price-source"></p>
-      </details>
-    </section>
-
-    <section class="card hidden result" id="result" aria-live="polite">
-      <h2 class="step"><span>✓</span> Your zakah</h2>
-      <div class="total">
-        <p id="status-text"></p>
-        <p id="zakah-amount" class="amount"></p>
-        <p id="status-extra" class="hint"></p>
+      <div class="chat-dock">
+        <div class="chat-chips"></div>
+        <form class="chat-form" autocomplete="off">
+          <input class="chat-input" type="text" maxlength="1500" aria-label="Your answer" placeholder="Type your answer…">
+          <button type="submit" class="chat-send" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p class="fineprint chat-ai-note">If you type a full description, it is sent to an AI service only to read it. We don't store it. The rulings come from fixed rules, not the AI.</p>
       </div>
-      <table class="summary">
-        <tr><td>Zakatable assets</td><td id="sum-assets"></td></tr>
-        <tr><td>Deductible debts</td><td id="sum-debts"></td></tr>
-        <tr class="strong"><td>Net zakatable wealth</td><td id="sum-net"></td></tr>
-        <tr><td>Nisab threshold (<span id="nisab-metal">silver</span>)</td><td id="sum-nisab"></td></tr>
-      </table>
-      <div id="flags" class="callout warn hidden"></div>
+    </section>
 
-      <div class="donate" id="donate">
-        <div class="donate-pattern" aria-hidden="true"></div>
-        <div class="donate-body">
+    <!-- 3. After the questions: the full result and the editable details -->
+    <div class="after wrap hidden" id="after">
+      <section class="panel result" id="result" aria-live="polite">
+        <h2 class="panel-title">Your zakah</h2>
+        <div class="total">
+          <p id="status-text"></p>
+          <p id="zakah-amount" class="amount"></p>
+          <p id="status-extra" class="hint"></p>
+        </div>
+        <table class="summary">
+          <tr><td>Zakatable assets</td><td id="sum-assets"></td></tr>
+          <tr><td>Deductible debts</td><td id="sum-debts"></td></tr>
+          <tr class="strong"><td>Net zakatable wealth</td><td id="sum-net"></td></tr>
+          <tr><td>Nisab threshold (<span id="nisab-metal">silver</span>)</td><td id="sum-nisab"></td></tr>
+        </table>
+        <div id="flags" class="callout warn hidden"></div>
+
+        <div class="donate" id="donate">
           <h3 id="donate-title">Support orphans in Gaza</h3>
           <p id="donate-text"></p>
-          <a id="donate-link" class="btn donate-btn" href="#" target="_blank" rel="noopener">Give to Gaza orphans</a>
+          <a id="donate-link" class="btn primary" href="#" target="_blank" rel="noopener">Give to Gaza orphans</a>
           <div id="goal" class="goal hidden"><div class="bar"><span></span></div><p></p></div>
         </div>
-      </div>
 
-      <form id="email-form" class="email" novalidate>
-        <h3>Email me this breakdown</h3>
-        <p class="hint">Get a copy with every rule and source, to keep or check with your imam.</p>
-        <div class="grid two">
-          <label>First name (optional)<input type="text" id="first-name" autocomplete="given-name" maxlength="60"></label>
-          <label>Email<input type="email" id="email" autocomplete="email" required maxlength="200"></label>
+        <details class="breakdown">
+          <summary>How each item was treated, with sources</summary>
+          <div id="breakdown"></div>
+        </details>
+
+        <form id="email-form" class="email" novalidate>
+          <h3>Email me this breakdown</h3>
+          <p class="hint">Get a copy with every rule and source, to keep or check with your imam.</p>
+          <div class="grid two">
+            <label>First name (optional)<input type="text" id="first-name" autocomplete="given-name" maxlength="60"></label>
+            <label>Email<input type="email" id="email" autocomplete="email" required maxlength="200"></label>
+          </div>
+          <label class="hp" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+          <label class="check"><input type="checkbox" id="marketing">
+            <span>Yes, also send me Ramadan reminders and updates on <span class="campaign-label">the Gaza orphans fundraiser</span> from <span class="organiser">the organiser</span>. You can unsubscribe at any time.</span></label>
+          <div id="turnstile"></div>
+          <button type="submit" class="btn primary" id="email-btn">Email my breakdown</button>
+          <p id="email-status" class="status" role="status" aria-live="polite"></p>
+          <p class="fineprint">We use your email to send this breakdown. We only add you to the mailing list if you tick the box. We don't keep your financial details. See our <a href="privacy.html" target="_top">privacy notice</a>.</p>
+        </form>
+
+        <div class="thanks hidden" id="thanks" tabindex="-1">
+          <h3>JazakAllahu khayran. Your breakdown is on its way.</h3>
+          <p id="thanks-text">Check your inbox in the next few minutes. One last step: turn your zakah into help for orphans in Gaza today.</p>
+          <a id="thanks-link" class="btn primary" href="#" target="_blank" rel="noopener">Give now</a>
+          <p class="fineprint">Know someone who needs to work out their zakah? <a href="#" id="thanks-share">Share this calculator on WhatsApp</a>.</p>
         </div>
-        <label class="hp" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
-        <label class="check"><input type="checkbox" id="marketing">
-          <span>Yes, also send me Ramadan reminders and updates on <span class="campaign-label">the Gaza orphans fundraiser</span> from <span class="organiser">the organiser</span>. You can unsubscribe at any time.</span></label>
-        <div id="turnstile"></div>
-        <button type="submit" class="btn primary" id="email-btn">Email my breakdown</button>
-        <p id="email-status" class="status" role="status" aria-live="polite"></p>
-        <p class="fineprint">We use your email to send this breakdown. We only add you to the mailing list if you tick the box. We don't keep your financial details. See our <a href="privacy.html" target="_top">privacy notice</a>.</p>
-      </form>
+      </section>
 
-      <div class="thanks hidden" id="thanks" tabindex="-1">
-        <h3>JazakAllahu khayran. Your breakdown is on its way.</h3>
-        <p id="thanks-text">Check your inbox in the next few minutes. One last step: turn your zakah into help for orphans in Gaza today.</p>
-        <a id="thanks-link" class="btn donate-btn big" href="#" target="_blank" rel="noopener">Give now</a>
-        <p class="fineprint">Know someone who needs to work out their zakah? <a href="#" id="thanks-share">Share this calculator on WhatsApp</a>.</p>
-      </div>
+      <section class="panel" id="review">
+        <h2 class="panel-title">Your answers</h2>
+        <p class="hint">Change anything and your zakah updates straight away.</p>
+        <div id="questions" class="callout hidden"></div>
+        <h3 class="section-label">Assets</h3>
+        <div id="asset-list"></div>
+        <button type="button" class="btn add" id="add-asset">+ Add an asset</button>
+        <h3 class="section-label">Debts you can deduct</h3>
+        <p class="hint">Only debts due within the next 12 months, or the next 12 months of payments on a mortgage or long-term loan (not the interest).</p>
+        <div id="liability-list"></div>
+        <button type="button" class="btn add" id="add-liability">+ Add a debt</button>
 
-      <details class="breakdown">
-        <summary>How each item was treated, with sources</summary>
-        <div id="breakdown"></div>
-      </details>
-    </section>
+        <fieldset class="hawl">
+          <legend>Has your wealth been above the nisab for a full lunar year?</legend>
+          <p class="hint">Zakah is due once a year, on the anniversary of the day your wealth first reached the nisab. If you don't know the date, pick your best estimate (many people use Ramadan). Money you received during the year is added in on that date and doesn't need a year of its own (the Hanafi view, followed by NZF), so answer about your wealth as a whole.</p>
+          <div class="segmented" role="radiogroup">
+            <label><input type="radio" name="hawl" value="yes" checked><span>Yes</span></label>
+            <label><input type="radio" name="hawl" value="no"><span>Not yet</span></label>
+            <label><input type="radio" name="hawl" value="unsure"><span>Not sure</span></label>
+          </div>
+        </fieldset>
 
-    <section class="card notes" id="about">
-      <h2>About this calculator</h2>
-      <div class="facts">
-        <div><strong>2.5%</strong><span>of your net zakatable wealth, once it has stayed above the nisab for a lunar year.</span></div>
-        <div><strong>Nisab</strong><span>the value of 87.48g of gold or 612.36g of silver at today's prices. Silver gives a lower threshold, which is safer and better for the poor.</span></div>
-        <div><strong>Not counted</strong><span>your home, car, furniture, clothes and personal items; defined-benefit and state pensions.</span></div>
-        <div><strong>Who receives it</strong><span>only the eight groups named in the Qur'an (9:60), such as the poor and those in need. Give through a charity that keeps zakah separate.</span></div>
-      </div>
-      <p class="hint">Where scholars differ (jewellery, debts, pensions, long-term shares, crypto), we show the mainstream view, say what we did, and let you change it in the settings.</p>
-      <p class="disclaimer">This tool is a guide based on mainstream scholarly views, mostly following the <a href="https://nzf.org.uk/" target="_blank" rel="noopener">National Zakat Foundation (UK)</a>. It is not a fatwa. If your situation is complex, or you follow a particular madhab, please confirm with a qualified scholar.</p>
-    </section>
+        <details class="settings" id="settings">
+          <summary>Settings and scholarly choices</summary>
+          <div class="grid">
+            <label>Currency
+              <select id="set-currency">
+                <option value="GBP">£ GBP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="CAD">$ CAD</option><option value="AUD">$ AUD</option>
+              </select>
+            </label>
+            <label>Nisab based on
+              <select id="set-nisab">
+                <option value="silver">Silver, 612.36g (recommended by NZF: better for the poor)</option>
+                <option value="gold">Gold, 87.48g</option>
+              </select>
+            </label>
+            <label>Gold and silver jewellery you wear
+              <select id="set-jewellery">
+                <option value="include">Count it (Hanafi school, and the cautious view)</option>
+                <option value="exclude">Don't count it (Maliki, Shafi'i, Hanbali schools)</option>
+              </select>
+            </label>
+            <label>Debts
+              <select id="set-debts">
+                <option value="yes">Deduct debts due within 12 months (Hanafi, Hanbali, NZF)</option>
+                <option value="no">Don't deduct debts (Shafi'i view)</option>
+              </select>
+            </label>
+            <label>Pension pots
+              <select id="set-pension">
+                <option value="nzf">Count 25% of the pot now (NZF view)</option>
+                <option value="on_access">Nothing until I can access it</option>
+              </select>
+            </label>
+            <label>My zakah year is
+              <select id="set-year">
+                <option value="lunar">A lunar (Hijri) year: 2.5%</option>
+                <option value="solar">A solar year: 2.577%</option>
+              </select>
+            </label>
+            <label>Gold price per gram (<span class="cur-code">GBP</span>)
+              <input type="number" id="price-gold" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Silver price per gram (<span class="cur-code">GBP</span>)
+              <input type="number" id="price-silver" min="0" step="0.001" inputmode="decimal">
+            </label>
+          </div>
+          <p class="fineprint" id="price-source"></p>
+        </details>
+        <p class="disclaimer">This tool is a guide based on mainstream scholarly views, mostly following the <a href="https://nzf.org.uk/" target="_blank" rel="noopener">National Zakat Foundation (UK)</a>. It is not a fatwa. If your situation is complex, or you follow a particular madhab, please confirm with a qualified scholar. <a href="learn.html" target="_top">How every rule works</a>.</p>
+      </section>
+    </div>
 
-    <section class="card fundraise-cta" id="own-link">
+    <section class="wrap fundraise-cta hidden" id="own-link">
       <div>
         <h2>Fundraising this Ramadan?</h2>
         <p>Get your own copy of this calculator with your fundraiser's donate button, to share on WhatsApp, Instagram or your own website.</p>
       </div>
-      <a class="btn primary" href="share.html" target="_top">Make my link</a>
+      <a class="btn ghost" href="share.html" target="_top">Make my link</a>
     </section>
   </main>
 
-  <section class="giving-scene" id="giving-scene" aria-labelledby="scene-title">
+  <section class="giving-scene hidden" id="giving-scene" aria-labelledby="scene-title">
     <div class="scene-inner">
       <p class="scroll-hint" id="scene-hint">Your zakah is on its way</p>
       <div class="giving scene-giving" id="scene-giving" aria-hidden="true"></div>
       <div class="scene-message" id="giving-message" aria-live="polite"></div>
       <h2 id="scene-title" class="scene-title">Let your zakah reach the hands that need it</h2>
-      <a id="scene-donate" class="btn donate-btn big" href="#" target="_blank" rel="noopener">Give to Gaza orphans</a>
-      <p class="fineprint scene-note" id="scene-note">Work out your zakah first? <a href="#describe">Start the chat</a>.</p>
+      <a id="scene-donate" class="btn primary big" href="#" target="_blank" rel="noopener">Give to Gaza orphans</a>
+      <p class="fineprint scene-note" id="scene-note">Want to check a figure? <a href="#review">Change your answers</a>.</p>
     </div>
   </section>
 
-  <footer class="wrap footer">
+  <footer class="footer wrap">
     <p>An independent tool made by a volunteer fundraiser. Not run by Muslims in Need or the National Zakat Foundation.</p>
-    <p><a href="privacy.html" target="_top">Privacy</a> · <a href="share.html" target="_top">Make your own link</a></p>
+    <p><a href="learn.html" target="_top">How it works</a> · <a href="privacy.html" target="_top">Privacy</a> · <a href="share.html" target="_top">Make your own link</a></p>
   </footer>
 
   <div class="sticky-total hidden" id="sticky-total">

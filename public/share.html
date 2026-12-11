@@ -2,25 +2,34 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
+  <meta name="theme-color" content="#0e1512">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Make your own link · Zakah Assistant</title>
   <meta name="description" content="Fundraising this Ramadan? Get your own zakah calculator link with your donate button.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌙</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23e9c77b%22/><path d=%22M18 14.2A6.4 6.4 0 0 1 9.8 6a6.4 6.4 0 1 0 8.2 8.2z%22 fill=%22%231a1406%22/></svg>">
   <script src="js/vendor/qrcode-generator-1.4.4.js"></script>
 </head>
 <body>
-  <header class="hero" style="padding-bottom:84px">
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html" aria-label="Zakah Assistant, home">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+        <span class="brand-text"><strong>Zakah Assistant</strong><span>Free zakah calculator</span></span>
+      </a>
+    </div>
+  </header>
+  <div class="hero">
     <div class="hero-pattern" aria-hidden="true"></div>
     <div class="wrap hero-inner">
-      <p class="eyebrow"><span class="moon" aria-hidden="true">☾</span> For fundraisers</p>
+      <p class="eyebrow">For fundraisers</p>
       <h1>Share the zakah calculator with your donate button</h1>
       <p class="lead">People work out their zakah, then see a button to give to your fundraiser. It takes a minute to set up and it's free.</p>
     </div>
-  </header>
+  </div>
 
   <main class="wrap">
     <form class="card" id="maker" novalidate>
@@ -85,7 +94,7 @@
         <li>Your page tells people giving zakah to check that your charity accepts and ring-fences zakah, or to give as sadaqah. Please make sure your charity offers a zakah option.</li>
         <li>Nothing is collected for you: your link doesn't add anyone to a mailing list.</li>
       </ul>
-      <p><a href="index.html">← Back to the calculator</a></p>
+      <p><a href="index.html">Back to the calculator</a></p>
     </section>
   </main>
   <footer class="wrap footer"><p><a href="privacy.html">Privacy</a></p></footer>

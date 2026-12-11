@@ -7,6 +7,7 @@ A Ramadan lead generator for Wahaj's LaunchGood fundraiser for orphans in Gaza, 
 ```
 public/                 static site (no build step)
   index.html, app.js    the page
+  learn.html            "Learn more": every rule, where scholars differ, where gifts go
   js/zakat-engine.js    every Shariah rule, in one reviewable file (also used by the email function)
   config.js             fundraiser link, names, goal: edit this
 netlify/functions/
@@ -71,6 +72,31 @@ npm test
 | Hosting | **Netlify** free tier (static + functions, deploys from GitHub) | Vercel (move functions to `/api`), Cloudflare Pages + Functions |
 | Email | **Brevo** free (300/day, transactional + lists + double opt-in, EU-based) | MailerLite (great newsletters, transactional is paid), Resend + a list tool, Mailchimp (pricier) |
 | AI | Claude via the Anthropic API | none needed: manual entry still works |
+
+## Design (December 2026)
+
+Mobile first, in a "Night" theme: deep green-black, ivory text, gold for actions and for the
+zakah amount (Instrument Serif headings, Inter text). The page works in three stages, one job per
+screen on a phone:
+
+1. **Welcome**: what it is, the scholar seal, the "verified by" line, **Begin** and **Learn more**.
+2. **Questions**: one question at a time, with a progress bar, "I'm not sure" tips and big tap
+   targets at the bottom of the screen. "Show my answers" brings back the whole conversation.
+3. **Result**: the amount and what it can do for orphans, then the full breakdown, the editable
+   answers, the email form and the giving scene.
+
+On wider screens the welcome gets the hands photo beside it, and the result and answers sit side
+by side. Everything from the old "About" section, plus the rules table above, is on
+`public/learn.html` ("Learn more").
+
+Placeholders in `config.js`, ready to fill in:
+
+- `scholarReview`: the seal reads "Scholar review in progress" until `approved: true`, then shows
+  the scholar's name. It never claims an approval that hasn't been given.
+- `verifiedBy`: `{ name, logo, url }`. Until a name is set, the line reads "Follows National Zakat
+  Foundation guidance".
+- `freeTextEntry`: "I'll type it all" is off for now. Set it to `true` to offer it again (needs
+  `ANTHROPIC_API_KEY`); the code in `chat.js` (`describe`, `followUps`) is kept.
 
 ## The chat (added 23 Nov 2026)
 

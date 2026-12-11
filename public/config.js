@@ -21,6 +21,12 @@ window.ZAKAH_CONFIG = {
   // Scholar sign-off badge. Only set approved: true once the scholar has signed off the
   // review pack. The badge then shows in the header and under the result.
   scholarReview: { approved: false, name: '', date: '' }, // e.g. { approved: true, name: 'Sheikh Ahmad', date: 'December 2026' }
+  // "Verified by" line on the welcome screen. Until a name is set it reads "Follows National
+  // Zakat Foundation guidance". logo is optional (a path like 'img/partner.svg'), url too.
+  verifiedBy: { name: '', logo: '', url: '' }, // e.g. { name: 'Masjid Al-Noor', logo: 'img/al-noor.svg', url: 'https://…' }
+  // "I'll type it all": describe everything in one message and let the AI read it. Off for now;
+  // set true to offer it again (needs ANTHROPIC_API_KEY).
+  freeTextEntry: false,
   // What a gift achieves, from the fundraiser's giving levels: £480 sponsors one orphan for a
   // year. Shown next to the person's zakah ("enough to sponsor 2 orphans"). null hides it.
   impactPerYear: 480,
