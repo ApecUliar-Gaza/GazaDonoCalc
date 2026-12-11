@@ -376,7 +376,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
     },
 
     hawl() {
-      ask(`Last question. <b>Has your wealth been above the nisab (${nisabText()}) for a full Islamic year?</b>`, [
+      ask(`${((window.ZAKAH_CONFIG || {}).destinations || []).length ? '' : 'Last question. '}<b>Has your wealth been above the nisab (${nisabText()}) for a full Islamic year?</b>`, [
         { label: 'Yes', value: 'yes' }, { label: 'Not yet', value: 'no' }, { label: 'Not sure', value: 'unsure' },
       ], (v) => {
         const val = /not yet|^no/i.test(v) ? 'no' : /sure|know/i.test(v) ? 'unsure' : 'yes';
@@ -386,6 +386,27 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
         onChange();
         next();
       });
+    },
+
+    // Where the donor wants their zakah to go (config.destinations). Skipped when none are set.
+    destination() {
+      const dests = (window.ZAKAH_CONFIG || {}).destinations || [];
+      if (!dests.length) return next();
+      const pick = (v) => dests.find((d) => d.id === v || d.label === v)
+        || dests.find((d) => d.keywords && new RegExp(d.keywords, 'i').test(v));
+      const onAnswer = (v) => {
+        const d = pick(String(v));
+        if (!d) {
+          say('Sorry, which one? Tap one of the options.');
+          return setChips(chips, onAnswer);
+        }
+        state.settings.destination = d.id;
+        if (d.confirm) say(d.confirm);
+        onChange();
+        next();
+      };
+      const chips = dests.map((d) => ({ label: d.label, value: d.id }));
+      ask((window.ZAKAH_CONFIG || {}).destinationQuestion || '<b>Where would you like your zakah to go?</b>', chips, onAnswer);
     },
   };
 
@@ -454,7 +475,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
       const lines = [...got.assets.map((a) => a.description || a.category), ...got.liabilities.map((l) => l.description || 'debt')];
       say(`Here's what I understood:<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>You can fix anything in <a href="#review">the details</a> below.`);
       // Then only the follow-up questions the engine still has.
-      queue = [...followUps(), steps.paid, steps.hawl];
+      queue = [...followUps(), steps.paid, steps.hawl, steps.destination];
       next();
     } catch (err) {
       thinking.remove();
@@ -534,7 +555,7 @@ export function startChat({ root, state, newId, onChange, onDone, parseText }) {
   }
 
   function stepByStep() {
-    queue = ['cash', 'gold', 'silver', 'shares', 'pension', 'crypto', 'business', 'owed', 'property', 'debts', 'paid', 'hawl'].map((k) => steps[k]);
+    queue = ['cash', 'gold', 'silver', 'shares', 'pension', 'crypto', 'business', 'owed', 'property', 'debts', 'paid', 'hawl', 'destination'].map((k) => steps[k]);
     next();
   }
 
