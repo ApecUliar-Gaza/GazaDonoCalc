@@ -133,3 +133,7 @@ photo if that file is ever missing. The coin face is `public/img/coin.webp`, cut
 needs its path: `https://gazadonocalc.netlify.app/?link=v4/campaign/my_fundraiser&n=Aisha`.
 A full link also works (`?link=https://www.justgiving.com/page/x`), and `http://` is upgraded to
 https. Links to other sites are refused. `n` (name) and `t` (cause) are optional. `?f=` still works.
+
+## Young Givers Hub (demo, added 14 Dec 2026)
+
+`public/hub/index.html` is a self-contained, clickable demo of a fundraising hub for kids aged 7 to 16: milestone journey, prizes, wins wall, leaderboard, clans and a Sabeelites area. It is served at `/hub/` on the same site. All people, schools and totals in it are sample data, nothing is saved, and it uses none of the functions above. Making it real needs logins, a database, sign-ups from the parents' form, and an hourly read of each kid's LaunchGood total.
